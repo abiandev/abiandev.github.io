@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>&#x1f4ca; An&aacute;lisis de Retrasos en Viajes - 2025</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <h1 id="-análisis-de-retrasos-en-viajes---2025">📊 Análisis de Retrasos en Viajes - 2025</h1>
+<h2 id="información-del-análisis">Información del Análisis</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Período</strong></td>
+<td>01/01/2025 - 27/11/2025</td>
+</tr>
+<tr>
+<td><strong>Fuente de datos</strong></td>
+<td>Base de datos <code>abian_app_produccion</code></td>
+</tr>
+<tr>
+<td><strong>Criterio de retraso</strong></td>
+<td>Hora real de llegada &gt; Hora prevista (destino_h_fin)</td>
+</tr>
+<tr>
+<td><strong>Viajes analizados</strong></td>
+<td>Solo viajes controlados por APP (con GPS)</td>
+</tr>
+<tr>
+<td><strong>Estado de viajes</strong></td>
+<td>Solo viajes ENTREGADOS (estado = 7)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="metodología">Metodología</h2>
+<h3 id="origen-de-los-datos">Origen de los Datos</h3>
+<table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Tabla</th>
+<th>Campo(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hora prevista de llegada</td>
+<td><code>c_viajes</code></td>
+<td><code>fecha_llegada</code> + <code>destino_h_fin</code></td>
+</tr>
+<tr>
+<td>Hora real de llegada</td>
+<td><code>c_cambios_estado</code></td>
+<td><code>MIN(fecha_y_hora)</code> donde <code>id_estado IN (6,7)</code></td>
+</tr>
+<tr>
+<td>Control por APP</td>
+<td><code>c_cambios_estado</code></td>
+<td><code>latitud IS NOT NULL</code></td>
+</tr>
+<tr>
+<td>Centro (CR)</td>
+<td><code>c_viajes</code> → <code>m_cr</code></td>
+<td><code>id_cr</code> → <code>nombre</code></td>
+</tr>
+<tr>
+<td>Conductor</td>
+<td><code>c_cambios_estado</code></td>
+<td><code>id_transportista</code> (DNI)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="criterios-de-filtrado">Criterios de Filtrado</h3>
+<ul>
+<li>✅ Solo viajes con <code>destino_h_fin</code> definido (no NULL)</li>
+<li>✅ Solo viajes con registro GPS (controlados por APP)</li>
+<li>✅ Solo viajes en estado ENTREGADO</li>
+<li>✅ Solo retrasos reales (hora_real &gt; hora_prevista)</li>
+<li>❌ Las llegadas anticipadas NO se contabilizan</li>
+</ul>
+<hr>
+<h2 id="-análisis-por-centros-crs">🏢 Análisis por Centros (CRs)</h2>
+<h3 id="tabla-completa---ordenada-por-número-de-retrasos">Tabla Completa - Ordenada por Número de Retrasos</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">#</th>
+<th style="text-align:right">ID CR</th>
+<th>Centro</th>
+<th style="text-align:right">Viajes Totales</th>
+<th style="text-align:right">Viajes APP</th>
+<th style="text-align:right">% Uso APP</th>
+<th style="text-align:right">Retrasos</th>
+<th style="text-align:right">% Retrasos</th>
+<th style="text-align:right">Retraso Prom.</th>
+<th style="text-align:right">Total Retraso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">46</td>
+<td>ABIAN BARCELONA</td>
+<td style="text-align:right">17,955</td>
+<td style="text-align:right">761</td>
+<td style="text-align:right">4.24%</td>
+<td style="text-align:right"><strong>405</strong></td>
+<td style="text-align:right">53.22%</td>
+<td style="text-align:right">698 min</td>
+<td style="text-align:right">4,710h 23m</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">77</td>
+<td>ABIAN SERVICE SG BILBAO</td>
+<td style="text-align:right">11,516</td>
+<td style="text-align:right">343</td>
+<td style="text-align:right">2.98%</td>
+<td style="text-align:right"><strong>236</strong></td>
+<td style="text-align:right">68.80%</td>
+<td style="text-align:right">204 min</td>
+<td style="text-align:right">803h 11m</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">142</td>
+<td>ABIAN SEVILLA</td>
+<td style="text-align:right">1,405</td>
+<td style="text-align:right">295</td>
+<td style="text-align:right">21.00%</td>
+<td style="text-align:right"><strong>82</strong></td>
+<td style="text-align:right">27.80%</td>
+<td style="text-align:right">1,319 min</td>
+<td style="text-align:right">1,802h 25m</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">108</td>
+<td>ABIAN ALAVA</td>
+<td style="text-align:right">1,212</td>
+<td style="text-align:right">534</td>
+<td style="text-align:right">44.06%</td>
+<td style="text-align:right"><strong>81</strong></td>
+<td style="text-align:right">15.17%</td>
+<td style="text-align:right">223 min</td>
+<td style="text-align:right">301h 19m</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">116</td>
+<td>ABIAN MALAGA</td>
+<td style="text-align:right">1,852</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">2.54%</td>
+<td style="text-align:right"><strong>35</strong></td>
+<td style="text-align:right">74.47%</td>
+<td style="text-align:right">770 min</td>
+<td style="text-align:right">449h 0m</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">56</td>
+<td>ABIAN NAVARRA</td>
+<td style="text-align:right">1,903</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">2.47%</td>
+<td style="text-align:right"><strong>31</strong></td>
+<td style="text-align:right">65.96%</td>
+<td style="text-align:right">117 min</td>
+<td style="text-align:right">60h 22m</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">113</td>
+<td>----</td>
+<td style="text-align:right">1,694</td>
+<td style="text-align:right">59</td>
+<td style="text-align:right">3.48%</td>
+<td style="text-align:right"><strong>24</strong></td>
+<td style="text-align:right">40.68%</td>
+<td style="text-align:right">338 min</td>
+<td style="text-align:right">135h 21m</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">88</td>
+<td>ABIAN SERVICE SG ANDALUCIA</td>
+<td style="text-align:right">2,128</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">3.01%</td>
+<td style="text-align:right"><strong>13</strong></td>
+<td style="text-align:right">20.31%</td>
+<td style="text-align:right">550 min</td>
+<td style="text-align:right">119h 5m</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">111</td>
+<td>ABIAN VIGO</td>
+<td style="text-align:right">636</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">5.66%</td>
+<td style="text-align:right"><strong>11</strong></td>
+<td style="text-align:right">30.56%</td>
+<td style="text-align:right">33 min</td>
+<td style="text-align:right">6h 3m</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">148</td>
+<td>ABIAN CORDOBA</td>
+<td style="text-align:right">122</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">39.34%</td>
+<td style="text-align:right"><strong>10</strong></td>
+<td style="text-align:right">20.83%</td>
+<td style="text-align:right">243 min</td>
+<td style="text-align:right">40h 30m</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">55</td>
+<td>ABIAN MURCIA</td>
+<td style="text-align:right">2,116</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0.95%</td>
+<td style="text-align:right"><strong>5</strong></td>
+<td style="text-align:right">25.00%</td>
+<td style="text-align:right">29 min</td>
+<td style="text-align:right">2h 24m</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">47</td>
+<td>ABIAN SERVICE SG MADRID</td>
+<td style="text-align:right">8,285</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">0.35%</td>
+<td style="text-align:right"><strong>2</strong></td>
+<td style="text-align:right">6.90%</td>
+<td style="text-align:right">2,843 min</td>
+<td style="text-align:right">94h 45m</td>
+</tr>
+</tbody>
+</table>
+<h3 id="resumen-ejecutivo-por-centros">Resumen Ejecutivo por Centros</h3>
+<h4 id="-centros-con-mayor-problemática">🔴 Centros con Mayor Problemática</h4>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Centro</th>
+<th style="text-align:right">Valor</th>
+<th>Observación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Más retrasos (cantidad)</td>
+<td>ABIAN BARCELONA</td>
+<td style="text-align:right">405</td>
+<td>Mayor volumen de incidencias</td>
+</tr>
+<tr>
+<td>Mayor % de retrasos</td>
+<td>ABIAN MALAGA</td>
+<td style="text-align:right">74.47%</td>
+<td>3 de cada 4 viajes llegan tarde</td>
+</tr>
+<tr>
+<td>Mayor tiempo perdido</td>
+<td>ABIAN BARCELONA</td>
+<td style="text-align:right">4,710h</td>
+<td>Equivale a <strong>196 días</strong> de retraso</td>
+</tr>
+<tr>
+<td>Mayor retraso promedio</td>
+<td>SG MADRID</td>
+<td style="text-align:right">2,843 min</td>
+<td>~47 horas por retraso</td>
+</tr>
+</tbody>
+</table>
+<h4 id="-centros-con-mejor-rendimiento">🟢 Centros con Mejor Rendimiento</h4>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Centro</th>
+<th style="text-align:right">Valor</th>
+<th>Observación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Menor % de retrasos</td>
+<td>SG MADRID</td>
+<td style="text-align:right">6.90%</td>
+<td>Solo 2 retrasos de 29 viajes</td>
+</tr>
+<tr>
+<td>Menor retraso promedio</td>
+<td>ABIAN MURCIA</td>
+<td style="text-align:right">29 min</td>
+<td>Retrasos mínimos</td>
+</tr>
+<tr>
+<td>Mayor uso de APP</td>
+<td>ABIAN ALAVA</td>
+<td style="text-align:right">44.06%</td>
+<td>Mejor adopción tecnológica</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="-análisis-por-conductores">👤 Análisis por Conductores</h2>
+<h3 id="tabla-1-top-50-conductores---ordenado-por-número-de-retrasos">Tabla 1: TOP 50 Conductores - Ordenado por NÚMERO DE RETRASOS</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">#</th>
+<th>DNI Conductor</th>
+<th style="text-align:right">Viajes Total</th>
+<th style="text-align:right">Viajes APP</th>
+<th style="text-align:right">% Uso APP</th>
+<th style="text-align:right">Retrasos</th>
+<th style="text-align:right">% Retrasos</th>
+<th style="text-align:right">Retraso Prom.</th>
+<th style="text-align:right">Total Retraso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>28466598G</td>
+<td style="text-align:right">183</td>
+<td style="text-align:right">181</td>
+<td style="text-align:right">98.91%</td>
+<td style="text-align:right"><strong>142</strong></td>
+<td style="text-align:right">78.45%</td>
+<td style="text-align:right">67 min</td>
+<td style="text-align:right">157h 41m</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>46800086P</td>
+<td style="text-align:right">95</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">95.79%</td>
+<td style="text-align:right"><strong>62</strong></td>
+<td style="text-align:right">68.13%</td>
+<td style="text-align:right">703 min</td>
+<td style="text-align:right">726h 46m</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>46582785B</td>
+<td style="text-align:right">137</td>
+<td style="text-align:right">133</td>
+<td style="text-align:right">97.08%</td>
+<td style="text-align:right"><strong>60</strong></td>
+<td style="text-align:right">45.11%</td>
+<td style="text-align:right">655 min</td>
+<td style="text-align:right">654h 36m</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>X6770143R</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">96.97%</td>
+<td style="text-align:right"><strong>49</strong></td>
+<td style="text-align:right">51.04%</td>
+<td style="text-align:right">1,147 min</td>
+<td style="text-align:right">936h 37m</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>X7270828E</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">88</td>
+<td style="text-align:right">96.70%</td>
+<td style="text-align:right"><strong>48</strong></td>
+<td style="text-align:right">54.55%</td>
+<td style="text-align:right">566 min</td>
+<td style="text-align:right">452h 57m</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>16586201G</td>
+<td style="text-align:right">238</td>
+<td style="text-align:right">235</td>
+<td style="text-align:right">98.74%</td>
+<td style="text-align:right"><strong>47</strong></td>
+<td style="text-align:right">20.00%</td>
+<td style="text-align:right">83 min</td>
+<td style="text-align:right">64h 53m</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>X7313605L</td>
+<td style="text-align:right">93</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">96.77%</td>
+<td style="text-align:right"><strong>45</strong></td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">1,066 min</td>
+<td style="text-align:right">799h 50m</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>53930461W</td>
+<td style="text-align:right">184</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">97.83%</td>
+<td style="text-align:right"><strong>39</strong></td>
+<td style="text-align:right">21.67%</td>
+<td style="text-align:right">1,694 min</td>
+<td style="text-align:right">1,101h 14m</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td>74835251j</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">91.84%</td>
+<td style="text-align:right"><strong>34</strong></td>
+<td style="text-align:right">75.56%</td>
+<td style="text-align:right">786 min</td>
+<td style="text-align:right">445h 13m</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>X8245079Q</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">73</td>
+<td style="text-align:right">90.12%</td>
+<td style="text-align:right"><strong>33</strong></td>
+<td style="text-align:right">45.21%</td>
+<td style="text-align:right">881 min</td>
+<td style="text-align:right">484h 46m</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td>X6830939P</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">95.35%</td>
+<td style="text-align:right"><strong>32</strong></td>
+<td style="text-align:right">78.05%</td>
+<td style="text-align:right">212 min</td>
+<td style="text-align:right">112h 59m</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td>49486418D</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">95.38%</td>
+<td style="text-align:right"><strong>28</strong></td>
+<td style="text-align:right">45.16%</td>
+<td style="text-align:right">469 min</td>
+<td style="text-align:right">218h 53m</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td>72848608H</td>
+<td style="text-align:right">234</td>
+<td style="text-align:right">233</td>
+<td style="text-align:right">99.57%</td>
+<td style="text-align:right"><strong>26</strong></td>
+<td style="text-align:right">11.16%</td>
+<td style="text-align:right">386 min</td>
+<td style="text-align:right">167h 16m</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td>53347714L</td>
+<td style="text-align:right">115</td>
+<td style="text-align:right">115</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>26</strong></td>
+<td style="text-align:right">22.61%</td>
+<td style="text-align:right">1,326 min</td>
+<td style="text-align:right">574h 45m</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td>Y1213827Q</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">96.97%</td>
+<td style="text-align:right"><strong>22</strong></td>
+<td style="text-align:right">68.75%</td>
+<td style="text-align:right">182 min</td>
+<td style="text-align:right">66h 33m</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td>73120847y</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">42.86%</td>
+<td style="text-align:right"><strong>20</strong></td>
+<td style="text-align:right">83.33%</td>
+<td style="text-align:right">130 min</td>
+<td style="text-align:right">43h 11m</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td>38454482t</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">92.59%</td>
+<td style="text-align:right"><strong>19</strong></td>
+<td style="text-align:right">76.00%</td>
+<td style="text-align:right">189 min</td>
+<td style="text-align:right">59h 43m</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td>Z2118591C</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">87.50%</td>
+<td style="text-align:right"><strong>19</strong></td>
+<td style="text-align:right">90.48%</td>
+<td style="text-align:right">633 min</td>
+<td style="text-align:right">200h 25m</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td>28890711C</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">93.33%</td>
+<td style="text-align:right"><strong>17</strong></td>
+<td style="text-align:right">40.48%</td>
+<td style="text-align:right">241 min</td>
+<td style="text-align:right">68h 12m</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td>X7144513T</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>15</strong></td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">275 min</td>
+<td style="text-align:right">68h 52m</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td>Z0150282M</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">88.89%</td>
+<td style="text-align:right"><strong>15</strong></td>
+<td style="text-align:right">62.50%</td>
+<td style="text-align:right">675 min</td>
+<td style="text-align:right">168h 39m</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td>36105317D</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">97.22%</td>
+<td style="text-align:right"><strong>11</strong></td>
+<td style="text-align:right">31.43%</td>
+<td style="text-align:right">33 min</td>
+<td style="text-align:right">6h 3m</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td>Y7996907M</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">68.75%</td>
+<td style="text-align:right"><strong>10</strong></td>
+<td style="text-align:right">90.91%</td>
+<td style="text-align:right">146 min</td>
+<td style="text-align:right">24h 18m</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td>04761981S</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>9</strong></td>
+<td style="text-align:right">36.00%</td>
+<td style="text-align:right">242 min</td>
+<td style="text-align:right">36h 16m</td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td>29491732M</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">94.12%</td>
+<td style="text-align:right"><strong>9</strong></td>
+<td style="text-align:right">56.25%</td>
+<td style="text-align:right">979 min</td>
+<td style="text-align:right">146h 54m</td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td>72832703Y</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">97.06%</td>
+<td style="text-align:right"><strong>8</strong></td>
+<td style="text-align:right">12.12%</td>
+<td style="text-align:right">519 min</td>
+<td style="text-align:right">69h 10m</td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td>Y0336186D</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">25.40%</td>
+<td style="text-align:right"><strong>7</strong></td>
+<td style="text-align:right">43.75%</td>
+<td style="text-align:right">70 min</td>
+<td style="text-align:right">8h 12m</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td>Y3454447E</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">92.86%</td>
+<td style="text-align:right"><strong>7</strong></td>
+<td style="text-align:right">53.85%</td>
+<td style="text-align:right">568 min</td>
+<td style="text-align:right">66h 19m</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td>26508760H</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>6</strong></td>
+<td style="text-align:right">66.67%</td>
+<td style="text-align:right">283 min</td>
+<td style="text-align:right">28h 19m</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td>X9100605B</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">88.89%</td>
+<td style="text-align:right"><strong>5</strong></td>
+<td style="text-align:right">62.50%</td>
+<td style="text-align:right">995 min</td>
+<td style="text-align:right">82h 53m</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td>60532261X</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>4</strong></td>
+<td style="text-align:right">26.67%</td>
+<td style="text-align:right">28 min</td>
+<td style="text-align:right">1h 53m</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td>Y1708270M</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>4</strong></td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">1,099 min</td>
+<td style="text-align:right">73h 14m</td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td>55463666V</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>4</strong></td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">118 min</td>
+<td style="text-align:right">7h 50m</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td>43697255S</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>4</strong></td>
+<td style="text-align:right">57.14%</td>
+<td style="text-align:right">505 min</td>
+<td style="text-align:right">33h 39m</td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td>47074594B</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>3</strong></td>
+<td style="text-align:right">60.00%</td>
+<td style="text-align:right">340 min</td>
+<td style="text-align:right">17h 0m</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td>Z0320381L</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">37.50%</td>
+<td style="text-align:right"><strong>3</strong></td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">61 min</td>
+<td style="text-align:right">3h 2m</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td>Y8195703N</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>3</strong></td>
+<td style="text-align:right">21.43%</td>
+<td style="text-align:right">587 min</td>
+<td style="text-align:right">29h 21m</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td>X5915217P</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>3</strong></td>
+<td style="text-align:right">60.00%</td>
+<td style="text-align:right">91 min</td>
+<td style="text-align:right">4h 34m</td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td>X9214404Y</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>2</strong></td>
+<td style="text-align:right">33.33%</td>
+<td style="text-align:right">252 min</td>
+<td style="text-align:right">8h 24m</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td>55554888K</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>2</strong></td>
+<td style="text-align:right">40.00%</td>
+<td style="text-align:right">1,862 min</td>
+<td style="text-align:right">62h 3m</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td>X8303787M</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>2</strong></td>
+<td style="text-align:right">13.33%</td>
+<td style="text-align:right">5 min</td>
+<td style="text-align:right">0h 10m</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td>09317930D</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>2</strong></td>
+<td style="text-align:right">40.00%</td>
+<td style="text-align:right">38 min</td>
+<td style="text-align:right">1h 16m</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td>Y0362854C</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">97.37%</td>
+<td style="text-align:right"><strong>2</strong></td>
+<td style="text-align:right">5.41%</td>
+<td style="text-align:right">94 min</td>
+<td style="text-align:right">3h 8m</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td>X4297546L</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">96.43%</td>
+<td style="text-align:right"><strong>1</strong></td>
+<td style="text-align:right">3.70%</td>
+<td style="text-align:right">161 min</td>
+<td style="text-align:right">2h 41m</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td>Y2246614B</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>1</strong></td>
+<td style="text-align:right">14.29%</td>
+<td style="text-align:right">22 min</td>
+<td style="text-align:right">0h 22m</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td>60276210H</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">-</td>
+<td style="text-align:right">0h 0m</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="tabla-2-top-50-conductores---ordenado-por-total-tiempo-retrasado">Tabla 2: TOP 50 Conductores - Ordenado por TOTAL TIEMPO RETRASADO</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">#</th>
+<th>DNI Conductor</th>
+<th style="text-align:right">Viajes Total</th>
+<th style="text-align:right">Viajes APP</th>
+<th style="text-align:right">% Uso APP</th>
+<th style="text-align:right">Retrasos</th>
+<th style="text-align:right">% Retrasos</th>
+<th style="text-align:right">Retraso Prom.</th>
+<th style="text-align:right">Total Retraso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>53930461W</td>
+<td style="text-align:right">184</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">97.83%</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">21.67%</td>
+<td style="text-align:right">1,694 min</td>
+<td style="text-align:right"><strong>1,101h 14m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>X6770143R</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">96.97%</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">51.04%</td>
+<td style="text-align:right">1,147 min</td>
+<td style="text-align:right"><strong>936h 37m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>X7313605L</td>
+<td style="text-align:right">93</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">96.77%</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">1,066 min</td>
+<td style="text-align:right"><strong>799h 50m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>46800086P</td>
+<td style="text-align:right">95</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">95.79%</td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">68.13%</td>
+<td style="text-align:right">703 min</td>
+<td style="text-align:right"><strong>726h 46m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>46582785B</td>
+<td style="text-align:right">137</td>
+<td style="text-align:right">133</td>
+<td style="text-align:right">97.08%</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">45.11%</td>
+<td style="text-align:right">655 min</td>
+<td style="text-align:right"><strong>654h 36m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>53347714L</td>
+<td style="text-align:right">115</td>
+<td style="text-align:right">115</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">22.61%</td>
+<td style="text-align:right">1,326 min</td>
+<td style="text-align:right"><strong>574h 45m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>X8245079Q</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">73</td>
+<td style="text-align:right">90.12%</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">45.21%</td>
+<td style="text-align:right">881 min</td>
+<td style="text-align:right"><strong>484h 46m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>X7270828E</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">88</td>
+<td style="text-align:right">96.70%</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">54.55%</td>
+<td style="text-align:right">566 min</td>
+<td style="text-align:right"><strong>452h 57m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td>74835251j</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">91.84%</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">75.56%</td>
+<td style="text-align:right">786 min</td>
+<td style="text-align:right"><strong>445h 13m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>49486418D</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">95.38%</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">45.16%</td>
+<td style="text-align:right">469 min</td>
+<td style="text-align:right"><strong>218h 53m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td>Z2118591C</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">87.50%</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">90.48%</td>
+<td style="text-align:right">633 min</td>
+<td style="text-align:right"><strong>200h 25m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td>Z0150282M</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">88.89%</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">62.50%</td>
+<td style="text-align:right">675 min</td>
+<td style="text-align:right"><strong>168h 39m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td>72848608H</td>
+<td style="text-align:right">234</td>
+<td style="text-align:right">233</td>
+<td style="text-align:right">99.57%</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">11.16%</td>
+<td style="text-align:right">386 min</td>
+<td style="text-align:right"><strong>167h 16m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td>28466598G</td>
+<td style="text-align:right">183</td>
+<td style="text-align:right">181</td>
+<td style="text-align:right">98.91%</td>
+<td style="text-align:right">142</td>
+<td style="text-align:right">78.45%</td>
+<td style="text-align:right">67 min</td>
+<td style="text-align:right"><strong>157h 41m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td>29491732M</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">94.12%</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">56.25%</td>
+<td style="text-align:right">979 min</td>
+<td style="text-align:right"><strong>146h 54m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td>X6830939P</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">95.35%</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">78.05%</td>
+<td style="text-align:right">212 min</td>
+<td style="text-align:right"><strong>112h 59m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td>X9100605B</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">88.89%</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">62.50%</td>
+<td style="text-align:right">995 min</td>
+<td style="text-align:right"><strong>82h 53m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td>Y1708270M</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">1,099 min</td>
+<td style="text-align:right"><strong>73h 14m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td>72832703Y</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">97.06%</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">12.12%</td>
+<td style="text-align:right">519 min</td>
+<td style="text-align:right"><strong>69h 10m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td>X7144513T</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">275 min</td>
+<td style="text-align:right"><strong>68h 52m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td>28890711C</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">93.33%</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">40.48%</td>
+<td style="text-align:right">241 min</td>
+<td style="text-align:right"><strong>68h 12m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td>Y1213827Q</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">96.97%</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">68.75%</td>
+<td style="text-align:right">182 min</td>
+<td style="text-align:right"><strong>66h 33m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td>Y3454447E</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">92.86%</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">53.85%</td>
+<td style="text-align:right">568 min</td>
+<td style="text-align:right"><strong>66h 19m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td>16586201G</td>
+<td style="text-align:right">238</td>
+<td style="text-align:right">235</td>
+<td style="text-align:right">98.74%</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">20.00%</td>
+<td style="text-align:right">83 min</td>
+<td style="text-align:right"><strong>64h 53m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">25</td>
+<td>55554888K</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">40.00%</td>
+<td style="text-align:right">1,862 min</td>
+<td style="text-align:right"><strong>62h 3m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">26</td>
+<td>38454482t</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">92.59%</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">76.00%</td>
+<td style="text-align:right">189 min</td>
+<td style="text-align:right"><strong>59h 43m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">27</td>
+<td>73120847y</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">42.86%</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">83.33%</td>
+<td style="text-align:right">130 min</td>
+<td style="text-align:right"><strong>43h 11m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td>04761981S</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">36.00%</td>
+<td style="text-align:right">242 min</td>
+<td style="text-align:right"><strong>36h 16m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td>43697255S</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">57.14%</td>
+<td style="text-align:right">505 min</td>
+<td style="text-align:right"><strong>33h 39m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td>Y8195703N</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">21.43%</td>
+<td style="text-align:right">587 min</td>
+<td style="text-align:right"><strong>29h 21m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td>26508760H</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">66.67%</td>
+<td style="text-align:right">283 min</td>
+<td style="text-align:right"><strong>28h 19m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td>Y7996907M</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">68.75%</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">90.91%</td>
+<td style="text-align:right">146 min</td>
+<td style="text-align:right"><strong>24h 18m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">33</td>
+<td>47074594B</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">60.00%</td>
+<td style="text-align:right">340 min</td>
+<td style="text-align:right"><strong>17h 0m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td>X9214404Y</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">33.33%</td>
+<td style="text-align:right">252 min</td>
+<td style="text-align:right"><strong>8h 24m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">35</td>
+<td>Y0336186D</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">25.40%</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">43.75%</td>
+<td style="text-align:right">70 min</td>
+<td style="text-align:right"><strong>8h 12m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td>55463666V</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">118 min</td>
+<td style="text-align:right"><strong>7h 50m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td>36105317D</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">97.22%</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">31.43%</td>
+<td style="text-align:right">33 min</td>
+<td style="text-align:right"><strong>6h 3m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td>X5915217P</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">60.00%</td>
+<td style="text-align:right">91 min</td>
+<td style="text-align:right"><strong>4h 34m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">39</td>
+<td>Y0362854C</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">97.37%</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5.41%</td>
+<td style="text-align:right">94 min</td>
+<td style="text-align:right"><strong>3h 8m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td>Z0320381L</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">37.50%</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">50.00%</td>
+<td style="text-align:right">61 min</td>
+<td style="text-align:right"><strong>3h 2m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td>X4297546L</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">96.43%</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3.70%</td>
+<td style="text-align:right">161 min</td>
+<td style="text-align:right"><strong>2h 41m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td>60532261X</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">26.67%</td>
+<td style="text-align:right">28 min</td>
+<td style="text-align:right"><strong>1h 53m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td>09317930D</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">40.00%</td>
+<td style="text-align:right">38 min</td>
+<td style="text-align:right"><strong>1h 16m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td>Y2246614B</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">14.29%</td>
+<td style="text-align:right">22 min</td>
+<td style="text-align:right"><strong>0h 22m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td>X8303787M</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">13.33%</td>
+<td style="text-align:right">5 min</td>
+<td style="text-align:right"><strong>0h 10m</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td>60276210H</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">-</td>
+<td style="text-align:right"><strong>0h 0m</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="-conclusiones-y-recomendaciones">🎯 Conclusiones y Recomendaciones</h2>
+<h3 id="resumen-ejecutivo">Resumen Ejecutivo</h3>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th style="text-align:right">Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total viajes analizados (con APP)</td>
+<td style="text-align:right">2,282</td>
+</tr>
+<tr>
+<td>Viajes con retraso</td>
+<td style="text-align:right">935</td>
+</tr>
+<tr>
+<td>Porcentaje de retrasos</td>
+<td style="text-align:right">40.97%</td>
+</tr>
+<tr>
+<td>Tiempo total de retraso</td>
+<td style="text-align:right">~8,500 horas</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conductores-críticos-requieren-atención-inmediata">Conductores Críticos (Requieren Atención Inmediata)</h3>
+<table>
+<thead>
+<tr>
+<th>DNI</th>
+<th>Problema Principal</th>
+<th>Impacto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>53930461W</strong></td>
+<td>Mayor tiempo perdido</td>
+<td>1,101 horas = 45.9 días de retraso</td>
+</tr>
+<tr>
+<td><strong>28466598G</strong></td>
+<td>Mayor cantidad de retrasos</td>
+<td>142 retrasos (78.45% de sus viajes)</td>
+</tr>
+<tr>
+<td><strong>Z2118591C</strong></td>
+<td>Mayor % de impuntualidad</td>
+<td>90.48% de retrasos</td>
+</tr>
+<tr>
+<td><strong>X6770143R</strong></td>
+<td>Combinación crítica</td>
+<td>49 retrasos con 936 horas totales</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conductores-ejemplares">Conductores Ejemplares</h3>
+<table>
+<thead>
+<tr>
+<th>DNI</th>
+<th>Mérito</th>
+<th>Datos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>60276210H</strong></td>
+<td>Sin retrasos</td>
+<td>0% en 5 viajes</td>
+</tr>
+<tr>
+<td><strong>X4297546L</strong></td>
+<td>Casi perfecto</td>
+<td>3.70% retrasos (1 de 27)</td>
+</tr>
+<tr>
+<td><strong>Y0362854C</strong></td>
+<td>Muy puntual</td>
+<td>5.41% retrasos (2 de 37)</td>
+</tr>
+<tr>
+<td><strong>72848608H</strong></td>
+<td>Alto volumen + puntual</td>
+<td>11.16% retrasos en 233 viajes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="centros-que-requieren-mejora">Centros que Requieren Mejora</h3>
+<table>
+<thead>
+<tr>
+<th>Centro</th>
+<th>Acción Recomendada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ABIAN MALAGA</td>
+<td>Revisión urgente: 74.47% de retrasos</td>
+</tr>
+<tr>
+<td>SG BILBAO</td>
+<td>Plan de mejora: 68.80% de retrasos</td>
+</tr>
+<tr>
+<td>ABIAN NAVARRA</td>
+<td>Análisis de causas: 65.96% de retrasos</td>
+</tr>
+<tr>
+<td>ABIAN BARCELONA</td>
+<td>Mayor volumen de incidencias (405)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="centros-con-buen-rendimiento">Centros con Buen Rendimiento</h3>
+<table>
+<thead>
+<tr>
+<th>Centro</th>
+<th>Observación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SG MADRID</td>
+<td>Solo 6.90% de retrasos</td>
+</tr>
+<tr>
+<td>ABIAN ALAVA</td>
+<td>15.17% retrasos + 44% uso APP</td>
+</tr>
+<tr>
+<td>SG ANDALUCIA</td>
+<td>20.31% de retrasos</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="glosario-de-columnas">Glosario de Columnas</h2>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Viajes Total</strong></td>
+<td>Total de viajes entregados del conductor/centro en el período</td>
+</tr>
+<tr>
+<td><strong>Viajes APP</strong></td>
+<td>Viajes controlados por APP (con registro GPS)</td>
+</tr>
+<tr>
+<td><strong>% Uso APP</strong></td>
+<td>Porcentaje de viajes controlados por APP</td>
+</tr>
+<tr>
+<td><strong>Retrasos</strong></td>
+<td>Número de viajes donde hora_real &gt; hora_prevista</td>
+</tr>
+<tr>
+<td><strong>% Retrasos</strong></td>
+<td>Porcentaje de viajes con retraso sobre viajes APP</td>
+</tr>
+<tr>
+<td><strong>Retraso Prom.</strong></td>
+<td>Promedio de minutos de retraso (solo viajes retrasados)</td>
+</tr>
+<tr>
+<td><strong>Total Retraso</strong></td>
+<td>Suma total de tiempo de retraso acumulado</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Documento generado el 27/11/2025</em></p>
+
+            
+            
+        </body>
+        </html>
